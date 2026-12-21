@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#edf5ff">
+<title>澄览 · HTML 阅读器</title>
+<style>
+:root{
+ --blue:#6698cf;
+ --deep:#365a80;
+ --muted:#8ba5bf;
+ --glass:rgba(255,255,255,.76);
+ --shadow:0 8px 28px #739ac51a;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{margin:0;color:var(--deep);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#edf5ff;min-height:100vh;min-height:100dvh}
+body:before{content:'';position:fixed;inset:0;z-index:-2;background:linear-gradient(155deg,#e0edff,#f6faff 48%,#e1efff)}
+.orb{position:fixed;border-radius:50%;filter:blur(50px);z-index:-1;pointer-events:none;animation:float 12s ease-in-out infinite alternate}
+.o1{width:240px;height:240px;background:#b8d8ff80;top:-45px;right:-60px}
+.o2{width:260px;height:260px;background:#cfddff80;bottom:80px;left:-100px;animation-delay:-5s}
+@keyframes float{to{transform:translate(15px,28px)}}
+button,input,textarea{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;padding:10px;transition:.18s}
+button:active{transform:scale(.95);opacity:.75}
+svg{width:23px;height:23px;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.glass{background:var(--glass);border:1px solid #ffffffdc;box-shadow:var(--shadow);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-radius:23px}
+main{max-width:680px;margin:auto;padding:calc(20px + env(safe-area-inset-top)) 17px calc(110px + env(safe-area-inset-bottom))}
+.top{display:flex;align-items:center;justify-content:space-between;min-height:50px;margin-bottom:18px}
+h1,h2,h3,p{margin:0}
+h1{font-size:25px;letter-spacing:4px;font-weight:650}
+h2{font-size:19px;letter-spacing:1px}
+h3{font-size:15px;font-weight:600}
+small{color:var(--muted);font-size:12px;line-height:1.7}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{display:grid;place-items:center;background:linear-gradient(145deg,#95c3f5,#679bd4);color:white;width:45px;height:45px;border-radius:15px;box-shadow:0 6px 13px #82acda40}
+.logo svg{width:27px;height:27px}
+.icon{color:#6792bd;border-radius:14px;background:#ffffff80}
+.hero{text-align:center;padding:28px 18px 21px;overflow:hidden;position:relative}
+.hero-art{display:flex;align-items:center;justify-content:center;height:85px;color:#82afe0}
+.hero-art svg{width:76px;height:76px;stroke-width:1.1}
+.hero h2{font-size:20px;margin:9px 0}
+.hero p{font-size:13px;color:var(--muted);line-height:1.8;margin-bottom:23px}
+.primary{background:linear-gradient(120deg,#88b6e9,#6598d2);color:white;border-radius:16px;padding:15px 20px;box-shadow:0 7px 16px #729ed638;font-weight:550}
+.hero .primary{width:100%}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-top:15px}
+.quick button{padding:18px 8px;font-size:14px;color:#5685b5}
+.section-title{display:flex;justify-content:space-between;align-items:center;margin:25px 3px 13px}
+.link{font-size:12px;color:#79a1ca;padding:4px}
+.list{padding:5px 14px}
+.item{display:flex;align-items:center;gap:11px;min-height:69px;border-bottom:1px solid #dce9f575}
+.item:last-child{border:none}
+.itemmain{flex:1;min-width:0;display:block;text-align:left;padding:10px 0}
+.itemmain strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;font-weight:550;margin-bottom:4px}
+.itemmain small{font-size:11px}
+.item>svg{color:#8db4df}
+.item button:last-child{color:#8caaca}
+.empty{text-align:center;padding:34px 10px;color:#a0b7ce;font-size:13px;line-height:2}
+.empty svg{width:38px;height:38px;display:block;margin:0 auto 10px;opacity:.7}
+nav{position:fixed;z-index:10;bottom:calc(13px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:calc(100% - 30px);max-width:646px;display:flex;justify-content:space-around;padding:9px 5px}
+nav button{color:#91a9c2;flex:1;flex-direction:column;font-size:11px;gap:4px;padding:6px}
+nav button.active{color:#528bcb;background:#e2efff;border-radius:16px}
+.editor{padding:13px}
+.tools{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;margin-bottom:10px}
+.tools button{font-size:12px;color:#6995c0;gap:4px;padding:9px 5px}
+.tools svg{width:17px;height:17px}
+textarea{width:100%;height:48vh;height:48dvh;border:0;outline:none;background:#f1f7fd;border-radius:15px;padding:15px;font:14px/1.7 Consolas,monospace;resize:vertical;white-space:pre;overflow:auto;tab-size:2}
+textarea::placeholder,input::placeholder{color:#a2b8cf}
+.count{display:flex;justify-content:space-between;font-size:11px;color:#92acc5;padding:11px 4px 0}
+.actions{display:flex;gap:11px;margin-top:15px}
+.actions button{flex:1;font-size:14px;min-height:52px}
+.search{width:100%;border:1px solid #fff;background:#ffffffb5;outline:none;border-radius:15px;padding:14px 16px;margin-bottom:15px}
+.setting{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 2px;font-size:14px;border-bottom:1px solid #e3edf7}
+.setting:last-child{border:none}
+.setting small{display:block;margin-top:4px}
+.switch{appearance:none;-webkit-appearance:none;width:43px;height:25px;border-radius:16px;background:#d7e4f1;position:relative;flex-shrink:0;transition:.2s}
+.switch:checked{background:#80ade0}
+.switch:before{content:'';position:absolute;width:19px;height:19px;border-radius:50%;background:white;top:3px;left:3px;box-shadow:0 2px 5px #0001;transition:.2s}
+.switch:checked:before{transform:translateX(18px)}
+.chip{border-radius:12px;background:#e9f3ff;color:#608fc0;font-size:12px;padding:9px 12px;white-space:nowrap}
+.about{text-align:center;font-size:11px;color:#9db4cb;line-height:2.2;padding:30px 0;letter-spacing:2px}
+#viewer{position:fixed;inset:0;z-index:30;background:#f2f7fd;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+.viewer-top{display:flex;align-items:center;gap:6px;padding:8px 10px;background:#f8fbff}
+.viewer-top strong{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;font-size:16px}
+.viewer-top button{color:#628ebc;padding:8px}
+.preview-options{display:flex;align-items:center;justify-content:space-around;padding:9px 8px 12px;font-size:13px;background:#f8fbff;border-bottom:1px solid #e6eff8;color:#648bb4}
+.preview-options label{display:flex;align-items:center;gap:6px}
+.preview-options input{accent-color:#79a8db;width:16px;height:16px;margin:0}
+#preview{width:100%;border:none;background:white;flex:1;min-height:0;display:block}
+.viewer-bottom{display:flex;justify-content:space-around;padding:10px 2px;background:#f8fbff;border-top:1px solid #e2edf8}
+.viewer-bottom button{flex:1;gap:5px;flex-direction:column;font-size:12px;color:#638db8;padding:5px 2px}
+#viewer.full{padding:0}
+#viewer.full .viewer-top,#viewer.full .viewer-bottom,#viewer.full .preview-options{display:none}
+#exitFull{display:none;position:fixed;right:13px;top:calc(14px + env(safe-area-inset-top));border-radius:50%;background:#345b8280;color:white;width:41px;height:41px;backdrop-filter:blur(10px)}
+#viewer.full #exitFull{display:flex}
+#toast{position:fixed;z-index:100;bottom:106px;left:50%;transform:translateX(-50%);max-width:90%;width:max-content;background:#345a80eb;color:white;padding:13px 19px;border-radius:17px;font-size:13px;line-height:1.6;pointer-events:none;text-align:center;box-shadow:var(--shadow)}
+</style>
+</head>
+<body>
+<svg style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg">
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10 12 3 21 10V21H15V14H9V21H3Z"/></symbol>
+<symbol id="i-code" viewBox="0 0 24 24"><path d="m7 6-6 6 6 6M17 6l6 6-6 6M14 3l-4 18"/></symbol>
+<symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 21 3 12C-3 5 7-2 12 5 17-2 27 5 21 12Z"/></symbol>
+<symbol id="i-time" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 3"/></symbol>
+<symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2.5" fill="#f5faff"/><circle cx="16" cy="12" r="2.5" fill="#f5faff"/><circle cx="10" cy="18" r="2.5" fill="#f5faff"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="m10 5-7 7 7 7M3 12h18"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M5 2h9l5 5v15H5ZM14 2v6h5M8 13h8M8 17h6"/></symbol>
+<symbol id="i-edit" viewBox="0 0 24 24"><path d="M13 5H4v15h15v-9M16 3l5 5M20 2l2 2-11 11-5 2 2-5Z"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M6 3 21 12 6 21Z"/></symbol>
+<symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V3H3v13h2"/></symbol>
+<symbol id="i-paste" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="18" rx="2"/><rect x="9" y="2" width="6" height="5" rx="1" fill="white"/><path d="M9 12h6M9 16h4"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/></symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 10A8 8 0 1 0 19 17M20 4v6h-6"/></symbol>
+<symbol id="i-expand" viewBox="0 0 24 24"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6Q7 2 2 4v15q5-2 10 2 5-4 10-2V4q-5-2-10 2ZM12 6v15"/></symbol>
+</svg>
+<div class="orb o1"></div><div class="orb o2"></div>
+<main>
+<section id="home">
+<header class="top"><div class="brand"><div class="logo"><svg><use href="#i-book"/></svg></div><div><h1>澄览</h1><small>CHENGLAN</small></div></div><button class="icon" onclick="go('settings')"><svg><use href="#i-settings"/></svg></button></header>
+<div class="glass hero">
+<div class="hero-art"><svg><use href="#i-code"/></svg></div>
+<h2>让代码，遇见画面</h2>
+<p>粘贴一段 HTML，开启一页美好。</p>
+<button class="primary" onclick="pasteCode(true)"><svg><use href="#i-paste"/></svg>粘贴并预览</button>
+</div>
+<div class="quick"><button class="glass" onclick="go('editor')"><svg><use href="#i-edit"/></svg>编辑代码</button><button class="glass" onclick="$('file').click()"><svg><use href="#i-file"/></svg>打开文件</button></div>
+<div class="section-title"><h3>最近阅读</h3><button class="link" onclick="go('recent')">查看全部 ›</button></div>
+<div class="glass list" id="homeList"></div>
+</section>
+<section id="editor" hidden>
+<header class="top"><button class="icon" onclick="go('home')"><svg><use href="#i-back"/></svg></button><h2>代码编辑</h2><button class="icon" onclick="favorite()"><svg><use href="#i-heart"/></svg></button></header>
+<div class="glass editor">
+<div class="tools">
+<button onclick="pasteCode(false)"><svg><use href="#i-paste"/></svg>粘贴</button>
+<button onclick="copyCode()"><svg><use href="#i-copy"/></svg>复制</button>
+<button onclick="$('file').click()"><svg><use href="#i-file"/></svg>导入</button>
+<button onclick="clearCode()"><svg><use href="#i-trash"/></svg>清空</button>
+</div>
+<textarea id="code" spellcheck="false" autocorrect="off" autocapitalize="off" placeholder="在这里粘贴 HTML 代码……"></textarea>
+<div class="count"><span id="lines">1 行</span><span id="chars">0 字符</span></div>
+</div>
+<div class="actions"><button class="glass" onclick="saveHTML()"><svg><use href="#i-save"/></svg>保存 HTML</button><button class="primary" onclick="run()"><svg><use href="#i-play"/></svg>运行预览</button></div>
+</section>
+<section id="favorites" hidden>
+<header class="top"><h2>我的收藏</h2><button class="icon" onclick="backup()"><svg><use href="#i-save"/></svg></button></header>
+<input class="search" id="search" placeholder="搜索收藏的网页……" oninput="render()">
+<div class="glass list" id="favList"></div>
+</section>
+<section id="recent" hidden>
+<header class="top"><h2>阅读历史</h2><button class="chip" onclick="clearHistory()">清空历史</button></header>
+<div class="glass list" id="recentList"></div>
+</section>
+<section id="settings" hidden>
+<header class="top"><h2>设置</h2></header>
+<div class="section-title"><h3>阅读与编辑</h3></div>
+<div class="glass list">
+<label class="setting"><span>自动保存草稿<small>保留上次编辑的代码</small></span><input type="checkbox" class="switch" id="draftSwitch" checked></label>
+<label class="setting"><span>记录阅读历史<small>最多保留最近 30 条记录</small></span><input type="checkbox" class="switch" id="historySwitch" checked></label>
+<label class="setting"><span>动态背景</span><input type="checkbox" class="switch" id="motionSwitch" checked></label>
+<div class="setting"><span>代码字号 <small id="sizeLabel">14 px</small></span><input id="size" type="range" min="11" max="22" value="14" style="width:115px;accent-color:#82acda"></div>
+</div>
+<div class="section-title"><h3>本地数据</h3></div>
+<div class="glass list">
+<div class="setting"><span>收藏内容</span><button class="chip" onclick="backup()">备份 JSON</button></div>
+<div class="setting"><span>恢复收藏</span><button class="chip" onclick="$('restore').click()">导入备份</button></div>
+<div class="setting"><span>阅读历史</span><button class="chip" onclick="clearHistory()">清空</button></div>
+</div>
+<div class="section-title"><h3>使用说明</h3></div>
+<div class="glass list"><div class="setting"><span>关于预览<small>动态网页需要在预览顶部勾选「运行可信脚本」。仅对可信来源的代码开启。外部网络资源默认受到限制。</small></span></div><div class="setting"><span>关于保存<small>收藏保存在当前浏览器中。重要网页请使用「保存 HTML」下载独立文件，避免清理浏览器数据时丢失。</small></span></div></div>
+<p class="about">澄览 · CHENGLAN<br>网页版 2.0<br>在蓝与白之间，看见代码的形状。</p>
+</section>
+</main>
+<nav class="glass">
+<button data-page="home" class="active"><svg><use href="#i-home"/></svg>首页</button>
+<button data-page="favorites"><svg><use href="#i-heart"/></svg>收藏</button>
+<button data-page="recent"><svg><use href="#i-time"/></svg>历史</button>
+<button data-page="settings"><svg><use href="#i-settings"/></svg>设置</button>
+</nav>
+<section id="viewer" hidden>
+<div class="viewer-top"><button onclick="closeView()"><svg><use href="#i-back"/></svg></button><strong id="title">网页预览</strong><button onclick="refreshView()"><svg><use href="#i-refresh"/></svg></button><button onclick="full()"><svg><use href="#i-expand"/></svg></button></div>
+<div class="preview-options"><label><input id="js" type="checkbox" onchange="toggleJS()">运行可信脚本</label><label><input id="fit" type="checkbox" onchange="refreshView()">防裁切</label></div>
+<iframe id="preview" sandbox="" referrerpolicy="no-referrer" title="HTML 预览"></iframe>
+<div class="viewer-bottom">
+<button onclick="closeView();go('editor')"><svg><use href="#i-edit"/></svg>编辑</button>
+<button onclick="favorite()"><svg><use href="#i-heart"/></svg>收藏</button>
+<button onclick="saveHTML()"><svg><use href="#i-save"/></svg>保存 HTML</button>
+<button onclick="full()"><svg><use href="#i-expand"/></svg>全屏</button>
+</div>
+<button id="exitFull" onclick="full()"><svg><use href="#i-expand"/></svg></button>
+</section>
+<input id="file" type="file" accept=".html,.htm,.txt,text/html,text/plain" hidden>
+<input id="restore" type="file" accept=".json,application/json" hidden>
+<div id="toast" hidden role="status"></div>
+<script>
+const $=id=>document.getElementById(id);
+const code=$('code');
+const prefix='chenglan1.';
+let currentName='',toastTimer,draftTimer;
+function read(key,fallback){
+ try{return JSON.parse(localStorage.getItem(prefix+key))??fallback}catch{return fallback}
+}
+function store(key,value){
+ try{localStorage.setItem(prefix+key,JSON.stringify(value));return true}catch{return false}
+}
+function remove(key){try{localStorage.removeItem(prefix+key)}catch{}}
+let favs=read('favs',[]),records=read('records',[]);
+if(!Array.isArray(favs))favs=[];
+if(!Array.isArray(records))records=[];
+function tip(text){
+ clearTimeout(toastTimer);
+ $('toast').textContent=text;
+ $('toast').hidden=false;
+ toastTimer=setTimeout(()=>$('toast').hidden=true,3200);
+}
+function icon(name){return '<svg><use href="#i-'+name+'"/></svg>'}
+function go(id){
+ document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!==id);
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));
+ window.scrollTo(0,0);render();
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.page));
+function clean(text){
+ const m=text.trim().match(/^```(?:html)?[ \t]*\r?\n([\s\S]*?)\r?\n```$/i);
+ return m?m[1]:text;
+}
+function nameOf(text){
+ const m=text.match(/<title[^>]*>([^<]{1,150})<\/title>/i);
+ return m&&m[1].trim()?m[1].trim():'未命名网页';
+}
+function updateCount(){
+ $('lines').textContent=code.value.split('\n').length+' 行';
+ $('chars').textContent=code.value.length.toLocaleString()+' 字符';
+ clearTimeout(draftTimer);
+ if($('draftSwitch').checked){
+  draftTimer=setTimeout(()=>{
+   if(!store('draft',code.value))tip('草稿存储空间不足，请下载 HTML 备份');
+  },600);
+ }
+}
+function setCode(text,name=''){
+ code.value=text;currentName=name;updateCount();
+}
+code.addEventListener('input',()=>{currentName='';updateCount()});
+function clearCode(){
+ if(code.value&&!confirm('确定清空当前代码吗？'))return;
+ setCode('');remove('draft');tip('已清空');
+}
+async function pasteCode(preview){
+ try{
+  const text=await navigator.clipboard.readText();
+  if(!text.trim())return tip('剪贴板中没有文字');
+  setCode(clean(text));go('editor');
+  if(preview)run();else tip('已粘贴');
+ }catch{
+  go('editor');code.focus();
+  tip('浏览器未允许读取剪贴板，请长按输入框粘贴');
+ }
+}
+async function copyCode(){
+ if(!code.value)return tip('暂无代码');
+ try{await navigator.clipboard.writeText(code.value);tip('已复制代码')}
+ catch{code.focus();code.select();tip('已全选，请手动复制')}
+}
+$('file').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return;
+ try{
+  const text=await file.text();
+  setCode(text,file.name.replace(/\.(html?|txt)$/i,''));
+  go('editor');tip('已导入文件');
+ }catch{tip('文件读取失败')}
+ e.target.value='';
+};
+function run(){
+ const text=clean(code.value);
+ if(!text.trim())return tip('请先输入 HTML 代码');
+ currentName=currentName||nameOf(text);
+ $('title').textContent=currentName;
+ $('js').checked=false;
+ $('viewer').hidden=false;
+ document.body.style.overflow='hidden';
+ refreshView();
+ if($('historySwitch').checked){
+  records=[{name:currentName,code:code.value,time:Date.now()},...records.filter(x=>x.code!==code.value)].slice(0,30);
+  if(!store('records',records))tip('历史记录仅临时保留，存储空间不足');
+ }
+}
+function toggleJS(){
+ if($('js').checked&&!confirm('仅对可信代码运行脚本。复杂页面可能造成卡顿，是否继续？')){
+  $('js').checked=false;return;
+ }
+ refreshView();
+}
+function refreshView(){
+ const frame=$('preview');
+ const js=$('js').checked;
+ const fit=$('fit').checked;
+ let text=clean(code.value).replace(/^\s*<!doctype[^>]*>/i,'');
+ const policy=`<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src ${js?"'unsafe-inline'":"'none'"}; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; object-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'">`;
+ const viewport=/<meta\b[^>]*name\s*=\s*['"]?viewport/i.test(text)?'':'<meta name="viewport" content="width=device-width,initial-scale=1">';
+ const patch=fit?`<style>html,body{height:auto!important;max-height:none!important;overflow:visible!important;position:static!important;overflow-wrap:anywhere}img,video,canvas,svg{max-width:100%}pre{white-space:pre-wrap!important;overflow-wrap:anywhere}</style>`:'';
+ frame.setAttribute('sandbox',js?'allow-scripts':'');
+ frame.srcdoc='<!DOCTYPE html>'+policy+viewport+patch+text;
+ if(js)tip('正在运行，复杂页面请耐心等待');
+}
+function closeView(){
+ $('viewer').hidden=true;
+ $('viewer').classList.remove('full');
+ $('preview').setAttribute('sandbox','');
+ $('preview').srcdoc='';
+ $('js').checked=false;
+ document.body.style.overflow='';render();
+}
+function full(){$('viewer').classList.toggle('full')}
+function download(data,name,type){
+ try{
+  const blob=new Blob([data],{type});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;a.download=name;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+  tip('已请求下载，请在浏览器下载记录中确认');
+ }catch{tip('下载失败，请尝试更换浏览器')}
+}
+function saveHTML(){
+ if(!code.value.trim())return tip('没有可以保存的代码');
+ const name=prompt('请输入 HTML 文件名',currentName||nameOf(code.value));
+ if(!name||!name.trim())return;
+ const safe=name.trim().replace(/\.html?$/i,'').replace(/[\\/:*?"<>|]/g,'_');
+ download(clean(code.value),(safe||'我的网页')+'.html','text/html;charset=utf-8');
+}
+function favorite(){
+ if(!code.value.trim())return tip('请先输入代码');
+ const exists=favs.find(x=>x.code===code.value);
+ if(exists)return tip('这个网页已经收藏过啦');
+ const name=prompt('收藏名称',currentName||nameOf(code.value));
+ if(!name||!name.trim())return;
+ const next=[{name:name.trim(),code:code.value,time:Date.now()},...favs];
+ if(!store('favs',next))return tip('收藏空间不足，请先保存 HTML 文件');
+ favs=next;currentName=name.trim();
+ $('title').textContent=currentName;render();tip('已加入收藏');
+}
+function renderList(id,items,type){
+ const box=$(id);box.replaceChildren();
+ if(!items.length){
+  box.innerHTML='<div class="empty">'+icon(type==='fav'?'heart':'book')+(type==='fav'?'这里还没有收藏':'这里还没有阅读记录')+'</div>';return;
+ }
+ items.forEach(item=>{
+  const row=document.createElement('div');row.className='item';
+  row.innerHTML=icon('file');
+  const open=document.createElement('button');open.className='itemmain';
+  const title=document.createElement('strong');title.textContent=item.name;
+  const time=document.createElement('small');time.textContent=new Date(item.time).toLocaleString();
+  open.append(title,time);
+  open.onclick=()=>{setCode(item.code,item.name);run()};
+  row.append(open);
+  const action=document.createElement('button');
+  if(type==='fav'){
+   action.innerHTML=icon('trash');
+   action.onclick=()=>{
+    if(!confirm('确定取消收藏吗？'))return;
+    const next=favs.filter(x=>x!==item);
+    if(store('favs',next)){favs=next;render();tip('已取消收藏')}
+    else tip('操作失败');
+   };
+  }else{
+   action.innerHTML=icon('heart');
+   if(favs.some(x=>x.code===item.code))action.querySelector('svg').style.fill='#b7d5f5';
+   action.onclick=()=>{setCode(item.code,item.name);favorite()};
+  }
+  row.append(action);box.append(row);
+ });
+}
+function render(){
+ const q=$('search').value.toLowerCase();
+ renderList('homeList',records.slice(0,3),'recent');
+ renderList('recentList',records,'recent');
+ renderList('favList',favs.filter(x=>x.name.toLowerCase().includes(q)),'fav');
+}
+function clearHistory(){
+ if(!confirm('确定清空全部阅读历史吗？不会删除收藏。'))return;
+ records=[];remove('records');render();tip('历史已清空');
+}
+function backup(){
+ if(!favs.length)return tip('暂无收藏');
+ download(JSON.stringify(favs,null,2),'澄览收藏备份.json','application/json;charset=utf-8');
+}
+$('restore').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return;
+ try{
+  const data=JSON.parse(await file.text());
+  if(!Array.isArray(data))throw Error();
+  const next=[...favs];
+  for(const item of data){
+   if(!item||typeof item.code!=='string'||typeof item.name!=='string')continue;
+   if(!next.some(x=>x.code===item.code))next.push({name:item.name,code:item.code,time:Number(item.time)||Date.now()});
+  }
+  if(!store('favs',next))return tip('存储空间不足，无法恢复');
+  favs=next;render();tip('收藏已恢复');
+ }catch{tip('请选择正确的收藏备份文件')}
+ finally{e.target.value=''}
+};
+function applySettings(){
+ const size=$('size').value;
+ code.style.fontSize=size+'px';$('sizeLabel').textContent=size+' px';
+ document.querySelectorAll('.orb').forEach(el=>el.style.animationPlayState=$('motionSwitch').checked?'running':'paused');
+}
+['draftSwitch','historySwitch','motionSwitch'].forEach(id=>{
+ $(id).checked=read(id,true);
+ $(id).onchange=()=>{
+  store(id,$(id).checked);
+  if(id==='draftSwitch'){
+   clearTimeout(draftTimer);
+   if(!$(id).checked)remove('draft');else updateCount();
+  }
+  applySettings();
+ };
+});
+$('size').value=read('size',14);
+$('size').oninput=()=>{store('size',$('size').value);applySettings()};
+code.value=$('draftSwitch').checked?read('draft',''):'';
+window.addEventListener('pagehide',()=>{
+ if($('draftSwitch').checked)store('draft',code.value);
+});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&!$('viewer').hidden){
+  if($('viewer').classList.contains('full'))full();else closeView();
+ }
+});
+applySettings();updateCount();render();
+</script>
+</body>
+</html>
